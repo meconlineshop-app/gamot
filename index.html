@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhilHealth GAMOT Toolkit</title>
+  <style>
+    :root {
+      --ph-blue: #005a9c;
+      --ph-red: #d32f2f;
+      --ph-yellow: #fbc02d;
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #333333;
+    }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; }
+    header { background: var(--ph-blue); color: white; padding: 1rem; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    header p { margin: 0.2rem 0 0; font-size: 0.9rem; opacity: 0.9; }
+    
+    nav { display: flex; overflow-x: auto; background: white; border-bottom: 2px solid var(--ph-yellow); position: sticky; top: 0; z-index: 100; }
+    nav button { flex: 1; padding: 1rem; border: none; background: none; font-weight: bold; color: var(--ph-blue); cursor: pointer; white-space: nowrap; font-size: 0.9rem; }
+    nav button.active { border-bottom: 3px solid var(--ph-red); color: var(--ph-red); }
+    
+    main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+    .section { display: none; animation: fadeIn 0.3s; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    
+    .card { background: var(--card); padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 1rem; }
+    .card h2 { color: var(--ph-blue); border-left: 4px solid var(--ph-yellow); padding-left: 0.5rem; margin-top: 0; }
+    
+    input[type="text"] { width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 1rem; font-size: 1rem; box-sizing: border-box; }
+    
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+    th, td { padding: 0.8rem; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: var(--ph-blue); color: white; position: sticky; top: 60px; }
+    tr:hover { background: #f9f9f9; }
+    
+    .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: bold; }
+    .badge-primary { background: #e3f2fd; color: #0d47a1; }
+    .badge-secondary { background: #fff3e0; color: #e65100; }
+    
+    /* Annex J Print Slip */
+    .slip-preview { border: 2px dashed var(--ph-blue); padding: 2rem; background: #fff; margin-top: 1rem; }
+    .slip-header { text-align: center; border-bottom: 2px solid var(--ph-blue); padding-bottom: 1rem; margin-bottom: 1rem; }
+    
+    @media print {
+      body * { visibility: hidden; }
+      .slip-preview, .slip-preview * { visibility: visible; }
+      .slip-preview { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+      .no-print { display: none; }
+    }
+
+    .fab { position: fixed; bottom: 20px; right: 20px; background: var(--ph-red); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); text-decoration: none; font-size: 1.5rem; z-index: 200; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏥 PhilHealth GAMOT Toolkit</h1>
+  <p>Guaranteed and Accessible Medications for Outpatient Treatment (PC 2026-0022)</p>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="showTab('home', this)">Home</button>
+  <button class="tab-btn" onclick="showTab('avail', this)">How to Avail</button>
+  <button class="tab-btn" onclick="showTab('meds', this)">Medicines & Fees</button>
+  <button class="tab-btn" onclick="showTab('ids', this)">Valid IDs</button>
+  <button class="tab-btn" onclick="showTab('slip', this)">Availment Slip</button>
+  <button class="tab-btn" onclick="showTab('faq', this)">FAQ</button>
+</nav>
+
+<main>
+  <!-- HOME / SCOPE -->
+  <div id="home" class="section active">
+    <div class="card">
+      <h2>Program Scope & Policy</h2>
+      <p><strong>PhilHealth GAMOT</strong> is an outpatient drug benefit designed to reduce the pharmaceutical burden on Filipino families. It covers select essential medications referenced from the Philippine National Formulary (PNF).</p>
+      <ul>
+        <li><strong>Annual Benefit Limit (ABL):</strong> ₱20,000.00 per member per year.</li>
+        <li><strong>Coverage:</strong> Zero out-of-pocket (OOP) until the ABL is fully consumed.</li>
+        <li><strong>Access Points:</strong> Directly engaged FDA/DOH-licensed Drug Dispensing Facilities (GAMOT Facilities).</li>
+        <li><strong>Effectivity:</strong> January 1, 2027.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Mandatory Commitment List (Annex A.3)</h2>
+      <p>All GAMOT Facilities <strong>must</strong> stock at least one (1) preparation of these core medicines:</p>
+      <div id="mandatory-list-container">Loading...</div>
+    </div>
+  </div>
+
+  <!-- HOW TO AVAIL -->
+  <div id="avail" class="section">
+    <div class="card">
+      <h2>Step-by-Step Guide to Avail</h2>
+      <ol style="line-height: 1.8;">
+        <li><strong>Verify Membership:</strong> Ensure you have an updated PhilHealth Identification Number (PIN).</li>
+        <li><strong>Consultation:</strong> Visit an accredited YAKAP Clinic (Primary Care) or TB-DOTS Facility. See an Authorized Physician.</li>
+        <li><strong>Prescription:</strong> The physician will encode your diagnosis and generate a prescription with a <strong>Unique Prescription Security Code (UPSC)</strong> via the GAMOT App.</li>
+        <li><strong>Dispensing:</strong> Proceed to any accredited GAMOT Facility. Present your <strong>UPSC</strong> and a <strong>Valid Government ID</strong>.</li>
+        <li><strong>Sign Availment Slip:</strong> Review the GAMOT Availment Slip (Annex J), sign it, and receive your medications.</li>
+      </ol>
+      <p><em>Note: Anti-infectives must be claimed within 2 days; other medicines within 2 weeks from prescription date.</em></p>
+    </div>
+  </div>
+
+  <!-- MEDICINES & FEES -->
+  <div id="meds" class="section">
+    <div class="card">
+      <h2>GAMOT List & Fixed Fee Schedule (Annex A.1 & A.2)</h2>
+      <input type="text" id="medSearch" placeholder="🔍 Search medicine name or preparation..." onkeyup="filterTable()">
+      <div style="overflow-x: auto;">
+        <table id="medTable">
+          <thead>
+            <tr><th>Molecule (Generic Name)</th><th>Preparation</th><th>Fixed Fee (PHP)</th></tr>
+          </thead>
+          <tbody id="medTableBody">
+            <tr><td colspan="3">Loading data from database...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- VALID IDs -->
+  <div id="ids" class="section">
+    <div class="card">
+      <h2>Accepted Government IDs (Annex H)</h2>
+      <p>Present any of these valid IDs when claiming medications.</p>
+      <h3 style="color: var(--ph-red);">Primary IDs</h3>
+      <ul id="primary-ids"></ul>
+      <h3 style="color: var(--ph-yellow);">Secondary IDs</h3>
+      <ul id="secondary-ids"></ul>
+    </div>
+  </div>
+
+  <!-- AVAILMENT SLIP (ANNEX J) -->
+  <div id="slip" class="section">
+    <div class="card no-print">
+      <h2>GAMOT Availment Slip Sample (Annex J)</h2>
+      <p>This is a preview of the slip you will sign at the GAMOT Facility. You can print this page for your personal records.</p>
+      <button onclick="window.print()" style="background: var(--ph-blue); color: white; padding: 0.8rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">🖨️ Print / Save as PDF</button>
+    </div>
+    
+    <div class="slip-preview">
+      <div class="slip-header">
+        <h2 style="border: none; color: var(--ph-blue); margin: 0;">PhilHealth GAMOT Availment Slip</h2>
+        <p>Republic of the Philippines - Philippine Health Insurance Corporation</p>
+      </div>
+      <table style="width: 100%; margin-bottom: 1rem;">
+        <tr><td><strong>UPSC:</strong> <span id="slip-upsc">UPSC-123456789</span></td><td><strong>Date:</strong> <span id="slip-date"></span></td></tr>
+        <tr><td><strong>Patient Name:</strong> JUAN DELA CRUZ</td><td><strong>PIN:</strong> XX-XXXXXXXXX</td></tr>
+      </table>
+      <h4>List of Medications Availed:</h4>
+      <table>
+        <thead><tr><th>Generic Name & Preparation</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr><td>AMLODIPINE 5 mg tablet</td><td>30</td><td>₱4.50</td><td>₱135.00</td></tr>
+          <tr><td>ATORVASTATIN 20 mg tablet</td><td>30</td><td>₱12.25</td><td>₱367.50</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3" style="text-align: right;"><strong>Amount Covered by PhilHealth:</strong></td><td><strong>₱502.50</strong></td></tr>
+          <tr><td colspan="3" style="text-align: right;"><strong>Out-of-Pocket:</strong></td><td>₱0.00</td></tr>
+          <tr><td colspan="3" style="text-align: right;"><strong>Remaining ABL:</strong></td><td>₱19,497.50</td></tr>
+        </tfoot>
+      </table>
+      <br>
+      <p><strong>Pharmacist Signature:</strong> ___________________________ &nbsp;&nbsp; <strong>Member Signature:</strong> ___________________________</p>
+      <p style="font-size: 0.8rem; text-align: center; margin-top: 2rem;">Under the penalty of law, I attest that I received the medications listed above.</p>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div id="faq" class="section">
+    <div class="card">
+      <h2>Frequently Asked Questions</h2>
+      <div id="faq-container">Loading...</div>
+    </div>
+  </div>
+</main>
+
+<a href="https://m.me/YOUR_PAGE_ID" class="fab" target="_blank" title="Chat on Messenger">💬</a>
+
+<script>
+  // ==========================================
+  // FRONTEND LOGIC
+  // ==========================================
+  const API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec'; // Replace with Apps Script URL
+
+  function showTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Fetch Data from Google Sheets
+  async function fetchData(sheetName) {
+    try {
+      const res = await fetch(`${API_URL}?sheet=${sheetName}`);
+      return await res.json();
+    } catch (err) {
+      console.error('Error fetching data:', err);
+      return [];
+    }
+  }
+
+  // Load Medicines
+  async function loadMeds() {
+    const data = await fetchData('GAMOT_List_Fees');
+    const tbody = document.getElementById('medTableBody');
+    tbody.innerHTML = '';
+    data.forEach(row => {
+      tbody.innerHTML += `<tr><td>${row.Molecule}</td><td>${row.Preparation}</td><td>₱${parseFloat(row.Fixed_Fee_PHP).toFixed(2)}</td></tr>`;
+    });
+  }
+
+  // Load Mandatory List
+  async function loadMandatory() {
+    const data = await fetchData('Mandatory_List');
+    const container = document.getElementById('mandatory-list-container');
+    let html = '<ul style="columns: 2; column-gap: 20px;">';
+    data.forEach(row => { html += `<li>${row.Molecule} <em>(${row.Category})</em></li>`; });
+    html += '</ul>';
+    container.innerHTML = html;
+  }
+
+  // Load IDs
+  async function loadIDs() {
+    const data = await fetchData('Accepted_IDs');
+    const primary = document.getElementById('primary-ids');
+    const secondary = document.getElementById('secondary-ids');
+    data.forEach(row => {
+      const li = `<li>${row.ID_Name}</li>`;
+      if (row.Type === 'Primary') primary.innerHTML += li;
+      else secondary.innerHTML += li;
+    });
+  }
+
+  // Load FAQs
+  async function loadFAQs() {
+    const data = await fetchData('FAQs');
+    const container = document.getElementById('faq-container');
+    container.innerHTML = '';
+    data.forEach(row => {
+      container.innerHTML += `
+        <details style="margin-bottom: 1rem; border: 1px solid #eee; border-radius: 4px; padding: 0.5rem;">
+          <summary style="cursor: pointer; font-weight: bold; color: var(--ph-blue);">${row.Question}</summary>
+          <p style="margin-top: 0.5rem; color: #555;">${row.Answer}</p>
+        </details>`;
+    });
+  }
+
+  // Search Filter
+  function filterTable() {
+    const input = document.getElementById('medSearch').value.toLowerCase();
+    const rows = document.querySelectorAll('#medTableBody tr');
+    rows.forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(input) ? '' : 'none';
+    });
+  }
+
+  // Initialize
+  document.getElementById('slip-date').textContent = new Date().toLocaleDateString();
+  loadMeds();
+  loadMandatory();
+  loadIDs();
+  loadFAQs();
+</script>
+</body>
+</html>
